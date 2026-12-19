@@ -1,0 +1,30 @@
+version: 2.1
+
+jobs:
+  check:
+    docker:
+      - image: cimg/node:20.18
+    steps:
+      - checkout
+      - run:
+          name: 1. Check index.html exists and is not empty
+          command: node test/check.js file
+      - run:
+          name: 2. Check HTML is valid
+          command: npx --yes html-validate@9 index.html
+      - run:
+          name: 3. Check JavaScript syntax
+          command: |
+            node test/check.js syntax
+            node --check sw.js
+      - run:
+          name: 4. Contrast maths tests
+          command: node test/contrast.test.js
+
+workflows:
+  main:
+    jobs:
+      - check:
+          filters:
+            branches:
+              only: main

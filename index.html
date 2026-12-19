@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shiva CutLab Contrast Checker</title>
+<meta name="description" content="Check text and card colour contrast on a video screenshot. Everything stays on your device.">
+<meta name="theme-color" content="#0B4F4A">
+<style>
+:root{color-scheme:light dark;--ink:#14201F;--bg:#FAF7F0;--card:#FFFFFF;--line:#CFC7B4;--bd:#6B6558;--head:#0B4F4A;--btn:#0B4F4A;--btnt:#FFFFFF;--accent:#0B4F4A;--focus:#B45309;--over:#E3F0EE;--good:#1F5F2E;--bad:#8A1C1C}
+@media (prefers-color-scheme:dark){:root{--ink:#F3EFE6;--bg:#0E1617;--card:#1B2829;--line:#34474A;--bd:#A8A292;--head:#0B2B29;--btn:#7FD1C7;--btnt:#0B1F1E;--accent:#7FD1C7;--focus:#F5B041;--over:#1E3B38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--head);color:#fff;padding:20px 16px}
+header p{margin:6px 0 0}
+h1{margin:0;font-size:1.5rem;line-height:1.25}
+h2{margin:0 0 12px;font-size:1.25rem;line-height:1.3}
+main{max-width:720px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+[hidden]{display:none!important}
+button{min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--btn);background:var(--btn);color:var(--btnt);font:inherit;font-weight:600;cursor:pointer}
+button.alt{background:var(--card);color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.drop{display:block;text-align:center;padding:28px 12px;border:3px dashed var(--accent);border-radius:16px;cursor:pointer}
+.drop.over{background:var(--over)}
+.drop:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.big{display:block;font-size:1.25rem;font-weight:700;color:var(--accent)}
+.note{margin:10px 0 0;font-weight:600}
+.stage{position:relative;container-type:inline-size;border-radius:12px;overflow:hidden;background:#000;margin-bottom:12px}
+.stage img{display:block;width:100%;height:auto}
+.stage>div{position:absolute}
+.lt,.st,.cap{background:var(--b,#0B4F4A);color:var(--t,#FFFFFF)}
+.lt{left:4%;bottom:18%;max-width:60%;padding:1.8cqw 3cqw;border-radius:1cqw}
+.lt b{display:block;font-size:4.4cqw;line-height:1.2}
+.lt span{font-size:3cqw}
+.st{right:4%;top:7%;max-width:40%;padding:2cqw 3cqw;border-radius:1.4cqw}
+.st b{display:block;font-size:9cqw;line-height:1.05}
+.st span{display:block;font-size:3.4cqw}
+.st small{display:block;font-size:2.4cqw;margin-top:.6cqw}
+.cap{left:50%;bottom:5%;transform:translateX(-50%);width:max-content;max-width:86%;padding:1.2cqw 3cqw;border-radius:1cqw;font-size:3.8cqw;font-weight:700;text-align:center}
+#zones{inset:0;pointer-events:none}
+.z{position:absolute;border:.5cqw dashed #fff;outline:.3cqw solid #000;font-size:2.4cqw;font-weight:700}
+.z span{background:#14201F;color:#fff;padding:0 1cqw}
+.zf{left:32%;top:8%;width:36%;height:52%;border-radius:50%}
+.zc{left:8%;bottom:4%;width:84%;height:16%}
+.zt{right:0;top:0;width:14%;height:14%}
+.zr{right:0;bottom:0;width:16%;height:14%}
+.zb{left:0;bottom:0;width:100%;height:3%}
+.tg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;border:2px solid var(--line);border-radius:12px}
+.chip input{width:24px;height:24px;accent-color:var(--accent)}
+.f{display:block;margin:10px 0}
+.f b{display:block}
+input[type=text]{width:100%;min-height:48px;padding:8px 12px;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--bd);border-radius:10px}
+input[type=color]{flex:none;width:56px;height:48px;padding:2px;background:var(--card);border:2px solid var(--bd);border-radius:10px}
+.pick{display:flex;gap:8px;align-items:center}
+.res{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.ratio{font-size:2rem;font-weight:800}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:.95rem}
+.Excellent{background:#0B4F4A}
+.Good{background:var(--good)}
+.Bad{background:var(--bad)}
+.sample{margin:8px 0;padding:16px;border:1px solid var(--bd);border-radius:12px;font-size:1.3rem;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:520px){.grid{grid-template-columns:repeat(4,1fr)}}
+.sw{display:flex;flex-direction:column;align-items:stretch;padding:6px;background:var(--card);color:var(--ink);border-color:var(--line)}
+.sw i{display:block;height:56px;border-radius:8px;background:var(--c);border:1px solid var(--bd)}
+.sw span{padding-top:6px;font-family:ui-monospace,Menlo,monospace}
+.pair{display:flex;width:100%;gap:12px;align-items:center;margin:0 0 8px;padding:8px;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line)}
+.demo{flex:none;display:grid;place-items:center;width:64px;height:56px;border:1px solid var(--bd);border-radius:10px;font-size:1.4rem;font-weight:800}
+.pi{min-width:0;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;margin:0 0 8px}
+.row .alt:first-child{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.dots{display:flex;gap:3px}
+.dots i{width:14px;height:24px;border-radius:4px;background:var(--c);border:1px solid var(--bd)}
+details{margin:0 0 8px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+li{margin:0 0 6px}
+.toast{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-align:center;font-weight:600}
+footer{max-width:720px;margin:0 auto;padding:0 16px 32px}
+</style>
+</head>
+<body>
+<header>
+<h1>Shiva CutLab Contrast Checker</h1>
+<p>Pick text and card colours that are easy to read on your video.</p>
+</header>
+<main>
+<section aria-labelledby="h1a">
+<h2 id="h1a">1. Add a screenshot</h2>
+<label class="drop" id="drop">
+<span class="big">Tap to choose a screenshot</span>
+<span>or drag and drop it here</span>
+<input type="file" id="file" accept="image/*" class="sr">
+</label>
+<p class="note">🔒 Your screenshot stays on your device. Nothing is uploaded.</p>
+</section>
+
+<section id="s-prev" aria-labelledby="h2a" hidden>
+<h2 id="h2a">2. See it on your screenshot</h2>
+<div class="stage" id="stage">
+<img id="shot" alt="Your uploaded screenshot with the preview graphics on top">
+<div class="lt" id="lt"><b id="ltn"></b><span id="ltc"></span></div>
+<div class="st" id="st"><b id="stn"></b><span id="stl"></span><small id="sts"></small></div>
+<div class="cap" id="cap"></div>
+<div id="zones" hidden>
+<div class="z zf"><span>Face zone</span></div>
+<div class="z zc"><span>Caption zone</span></div>
+<div class="z zt"><span>YouTube top</span></div>
+<div class="z zr"><span>YouTube time</span></div>
+<div class="z zb"></div>
+</div>
+</div>
+<div class="tg">
+<label class="chip"><input type="checkbox" id="tg-lt" checked> Lower-third</label>
+<label class="chip"><input type="checkbox" id="tg-st" checked> Stat card</label>
+<label class="chip"><input type="checkbox" id="tg-cap" checked> Caption bar</label>
+<label class="chip"><input type="checkbox" id="tg-z"> Safe zones</label>
+</div>
+<details>
+<summary>Edit preview text</summary>
+<label class="f"><b>Doctor name</b><input type="text" id="i_ltn" value="Dr. Anita Rao"></label>
+<label class="f"><b>Credential</b><input type="text" id="i_ltc" value="Cardiologist, MD"></label>
+<label class="f"><b>Big number</b><input type="text" id="i_stn" value="1 in 3"></label>
+<label class="f"><b>Stat label</b><input type="text" id="i_stl" value="adults have high blood pressure"></label>
+<label class="f"><b>Source line</b><input type="text" id="i_sts" value="Source: WHO, 2023"></label>
+<label class="f"><b>Caption</b><input type="text" id="i_cap" value="Check your blood pressure every year."></label>
+</details>
+<details>
+<summary>Safe-zone help (16:9 and 9:16)</summary>
+<p><b>16:9 YouTube:</b> keep the face zone clear. Put captions in the caption zone. Keep graphics away from the top-right and bottom-right corners, where YouTube shows buttons and the time. The bottom line is the progress bar.</p>
+<p><b>9:16 Shorts:</b> keep text inside the middle 80% of the width. Keep the bottom 25% free for the title and buttons. Keep the right 15% free for the Like and Comment icons. Keep the top 10% free. Put captions about 55% to 70% down the screen.</p>
+</details>
+</section>
+
+<section id="s-pair" aria-labelledby="h3a">
+<h2 id="h3a">3. Your colour pair</h2>
+<p>Pick any two colours, or tap a pair below. The preview changes at once.</p>
+<div class="f"><label for="th"><b>Text colour</b></label>
+<div class="pick"><input type="color" id="tc" aria-label="Pick text colour"><input type="text" id="th" maxlength="7" autocomplete="off" spellcheck="false"></div></div>
+<div class="f"><label for="bh"><b>Card or background colour</b></label>
+<div class="pick"><input type="color" id="bc" aria-label="Pick card colour"><input type="text" id="bh" maxlength="7" autocomplete="off" spellcheck="false"></div></div>
+<div class="res" aria-live="polite"><span class="ratio" id="ratio"></span><span id="vd"></span></div>
+<p id="tip"></p>
+<div class="sample" id="sample">Sample text: Dr. Rao explains blood pressure</div>
+<div class="btns">
+<button type="button" class="alt" id="swap">Swap colours</button>
+<button type="button" id="cp-pair">Copy pair</button>
+</div>
+</section>
+
+<section id="s-pal" aria-labelledby="h4a" hidden>
+<h2 id="h4a">4. Colours in your screenshot</h2>
+<p>Tap a colour to copy its hex code.</p>
+<div class="grid" id="sw"></div>
+<div class="btns">
+<button type="button" id="cp-pal">Copy full palette</button>
+<button type="button" class="alt" id="save">Save palette</button>
+</div>
+</section>
+
+<section id="s-pairs" aria-labelledby="h5a" hidden>
+<h2 id="h5a">5. Best colour pairs</h2>
+<p>Best first. Tap a pair to use it.</p>
+<div id="pairs"></div>
+</section>
+
+<section id="s-saved" aria-labelledby="h6a" hidden>
+<h2 id="h6a">6. Saved palettes</h2>
+<p>Saved on this phone only.</p>
+<div id="saved"></div>
+</section>
+
+<section aria-labelledby="h7a">
+<h2 id="h7a">Design advice</h2>
+<ul>
+<li>Use 2 fonts at most.</li>
+<li>Use 3 colours at most.</li>
+<li>Show one graphic at a time.</li>
+<li>Never cover the doctor's face.</li>
+<li>For captions, aim for 7:1 contrast or more.</li>
+<li>Excellent is 7:1 or more. Good is 4.5:1 or more. Bad is below 4.5:1.</li>
+</ul>
+</section>
+</main>
+<footer><p>Made for Shiva CutLab. All work happens in your browser.</p></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+/*MATH_START*/
+const NEUT=['#14201F','#FAF7F0','#FFFFFF','#0B4F4A'];
+function hexToRgb(h){h=String(h).trim().replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');if(!/^[0-9a-f]{6}$/i.test(h))return null;return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));}
+function toHex(r,g,b){return'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();}
+function lum(c){const[r,g,b]=c.map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*r+0.7152*g+0.0722*b;}
+function ratio(a,b){const x=lum(hexToRgb(a)),y=lum(hexToRgb(b));return(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function verdict(r){return r>=7?'Excellent':r>=4.5?'Good':'Bad';}
+function fmt(r){return(Math.floor(r*100+1e-9)/100).toFixed(2);}
+function extract(d,n){
+const m=new Map();
+for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const k=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4);const e=m.get(k)||[0,0,0,0];e[0]+=d[i];e[1]+=d[i+1];e[2]+=d[i+2];e[3]++;m.set(k,e);}
+const all=[...m.values()].sort((a,b)=>b[3]-a[3]).map(e=>[e[0]/e[3],e[1]/e[3],e[2]/e[3]]);
+const out=[];
+for(const c of all){if(out.every(o=>Math.hypot(o[0]-c[0],o[1]-c[1],o[2]-c[2])>=48)){out.push(c);if(out.length===n)break;}}
+return out.map(c=>toHex(c[0],c[1],c[2]));
+}
+function bestPairs(p,n){
+const all=[...new Set([...p,...NEUT])],out=[];
+for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
+const a=all[i],b=all[j];
+if(NEUT.includes(a)&&NEUT.includes(b))continue;
+const light=lum(hexToRgb(a))>=lum(hexToRgb(b));
+out.push({t:light?a:b,b:light?b:a,r:ratio(a,b)});
+}
+return out.sort((x,y)=>y.r-x.r).slice(0,n);
+}
+/*MATH_END*/
+(function(){
+const $=id=>document.getElementById(id);
+const KEY='cutlab-palettes';
+let cur={t:'#FFFFFF',b:'#0B4F4A'},pal=[],pairs=[],url='';
+function say(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(say.id);say.id=setTimeout(()=>{t.hidden=true;},2200);}
+async function copy(t,label){
+try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e2){}a.remove();}
+say(label||'Copied');
+}
+const badge=v=>`<span class="badge ${v}">${v==='Bad'?'✕':'✓'} ${v}</span>`;
+function draw(){
+const r=ratio(cur.t,cur.b),v=verdict(r);
+$('tc').value=cur.t.toLowerCase();$('bc').value=cur.b.toLowerCase();
+if(document.activeElement!==$('th'))$('th').value=cur.t;
+if(document.activeElement!==$('bh'))$('bh').value=cur.b;
+$('ratio').textContent=fmt(r)+':1';$('vd').innerHTML=badge(v);
+$('tip').textContent=v==='Bad'?'Too hard to read. Make the card darker or the text lighter.':v==='Good'?'Fine for big text and cards. For small captions, aim for 7:1.':'Great. Safe for captions and small text.';
+const s=$('sample');s.style.color=cur.t;s.style.background=cur.b;
+const st=$('stage');st.style.setProperty('--t',cur.t);st.style.setProperty('--b',cur.b);
+}
+function setPair(t,b){cur={t:t.toUpperCase(),b:b.toUpperCase()};draw();}
+[['th','t','tc'],['bh','b','bc']].forEach(([h,k,c])=>{
+$(h).addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;const rgb=hexToRgb(v);if(rgb){cur[k]=toHex(rgb[0],rgb[1],rgb[2]);draw();}});
+$(h).addEventListener('blur',draw);
+$(c).addEventListener('input',e=>{const rgb=hexToRgb(e.target.value);if(rgb){cur[k]=toHex(rgb[0],rgb[1],rgb[2]);draw();}});
+});
+$('swap').addEventListener('click',()=>setPair(cur.b,cur.t));
+$('cp-pair').addEventListener('click',()=>copy('Text '+cur.t+' on card '+cur.b+' ('+fmt(ratio(cur.t,cur.b))+':1, '+verdict(ratio(cur.t,cur.b))+')','Pair copied'));
+['ltn','ltc','stn','stl','sts','cap'].forEach(id=>{const i=$('i_'+id),u=()=>{$(id).textContent=i.value;};i.addEventListener('input',u);u();});
+[['tg-lt','lt'],['tg-st','st'],['tg-cap','cap'],['tg-z','zones']].forEach(([c,e])=>{const u=()=>{$(e).hidden=!$(c).checked;};$(c).addEventListener('change',u);u();});
+function palText(){
+const L=pal.map((h,i)=>{const c=hexToRgb(h);return'Colour '+(i+1)+': '+h+'  (R '+c[0]+', G '+c[1]+', B '+c[2]+')';});
+const r=ratio(cur.t,cur.b);
+return['Shiva CutLab palette',...L,'','Chosen pair: text '+cur.t+' on card '+cur.b,'Contrast: '+fmt(r)+':1 ('+verdict(r)+')','','Paste the hex code in the Hex box:','Premiere Pro: Essential Graphics > Fill','CapCut: Text > Style > Colour > Custom','DaVinci Resolve: Inspector > Colour > Hex','Alight Motion and Nova: colour picker > Hex'].join('\n');
+}
+function useColours(list){
+pal=list;pairs=bestPairs(pal,12);
+$('sw').innerHTML=pal.map(h=>`<button type="button" class="sw" data-c="${h}" style="--c:${h}" aria-label="Copy ${h}"><i></i><span>${h}</span></button>`).join('');
+$('pairs').innerHTML=pairs.map((p,i)=>`<button type="button" class="pair" data-i="${i}"><span class="demo" style="background:${p.b};color:${p.t}">Aa</span><span class="pi"><b>${fmt(p.r)}:1</b> ${badge(verdict(p.r))}<br><small>Text ${p.t} on ${p.b}</small></span></button>`).join('');
+$('s-pal').hidden=false;$('s-pairs').hidden=false;
+setPair(pairs[0].t,pairs[0].b);
+}
+$('sw').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)copy(b.dataset.c,'Copied '+b.dataset.c);});
+$('pairs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=pairs[+b.dataset.i];setPair(p.t,p.b);say('Pair selected');if(!$('s-prev').hidden)$('s-prev').scrollIntoView({behavior:'smooth'});});
+$('cp-pal').addEventListener('click',()=>copy(palText(),'Palette copied'));
+function getSaved(){try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a.map(p=>({n:String(p.n).replace(/[^\w ,:.-]/g,''),c:(p.c||[]).filter(h=>/^#[0-9A-F]{6}$/.test(h))})).filter(p=>p.c.length):[];}catch(e){return[];}}
+function putSaved(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){say('This browser cannot save.');}}
+function renderSaved(){
+const a=getSaved();$('s-saved').hidden=!a.length;
+$('saved').innerHTML=a.map((p,i)=>`<div class="row"><button type="button" class="alt" data-l="${i}"><span>${p.n}</span><span class="dots">${p.c.map(h=>`<i style="--c:${h}"></i>`).join('')}</span></button><button type="button" class="alt" data-d="${i}" aria-label="Delete ${p.n}">Delete</button></div>`).join('');
+}
+$('save').addEventListener('click',()=>{const a=getSaved();a.unshift({n:'Palette '+new Date().toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),c:pal});putSaved(a.slice(0,10));renderSaved();say('Palette saved');});
+$('saved').addEventListener('click',e=>{const a=getSaved(),l=e.target.closest('[data-l]'),d=e.target.closest('[data-d]');if(l)useColours(a[+l.dataset.l].c);if(d){a.splice(+d.dataset.d,1);putSaved(a);renderSaved();}});
+function load(f){
+if(!f||!/^image\//.test(f.type)){say('Please choose an image file (PNG or JPG).');return;}
+const u=URL.createObjectURL(f),im=new Image();
+im.onload=()=>{
+const k=Math.min(1,120/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
+const c=document.createElement('canvas');c.width=w;c.height=h;
+const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+const list=extract(x.getImageData(0,0,w,h).data,8);
+if(!list.length){URL.revokeObjectURL(u);say('This image has no visible colours.');return;}
+if(url)URL.revokeObjectURL(url);
+url=u;$('shot').src=u;$('s-prev').hidden=false;
+useColours(list);
+$('s-prev').scrollIntoView({behavior:'smooth'});
+};
+im.onerror=()=>{URL.revokeObjectURL(u);say('I cannot open this image. Try a PNG or JPG.');};
+im.src=u;
+}
+const drop=$('drop');
+$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value='';});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');load(e.dataTransfer.files[0]);});
+draw();renderSaved();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
