@@ -80,6 +80,23 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:p
 li{margin:0 0 6px}
 .toast{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-align:center;font-weight:600}
 footer{max-width:720px;margin:0 auto;padding:0 16px 32px}
+
+/* Shiva CutLab Smart Design Studio */
+.studio-intro{color:var(--bd);margin-top:-4px}
+.studio-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 10px;margin-bottom:8px}
+.studio-tabs button{white-space:nowrap;flex:0 0 auto}
+.studio-tabs button[aria-selected="true"]{background:var(--accent);color:#071817;border-color:var(--accent)}
+.studio-panel{display:grid;gap:10px}
+.idea{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px}
+.idea[aria-pressed="true"]{border:2px solid var(--accent);background:var(--over)}
+.idea-swatch{width:52px;height:48px;flex:none;border-radius:9px;border:1px solid var(--bd);display:grid;place-items:center;font-weight:800}
+.idea small{display:block;color:var(--bd);font-weight:400}
+.studio-explain{padding:12px;border-radius:12px;background:var(--over);border:1px solid var(--line)}
+.studio-stage-label{font-size:.9rem;color:var(--bd);margin:6px 0}
+@keyframes cutlab-rise{from{transform:translateY(8px);opacity:.55;filter:blur(2px)}to{transform:translateY(0);opacity:1;filter:blur(0)}}
+@keyframes cutlab-fade{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.stage.studio-preview *{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -135,6 +152,53 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 32px}
 </details>
 </section>
 
+
+<section id="smart-studio" aria-labelledby="smart-title">
+<h2 id="smart-title">Smart Design Studio</h2>
+<p class="studio-intro">Choose a design direction and preview it on your uploaded screenshot. These suggestions use colour and layout guidance; they do not identify medical topics or verify medical facts.</p>
+<div class="studio-tabs" role="tablist" aria-label="Design recommendation categories">
+<button type="button" role="tab" id="tab-colour" aria-controls="panel-colour" aria-selected="true" data-tab="colour">Colour</button>
+<button type="button" role="tab" id="tab-fonts" aria-controls="panel-fonts" aria-selected="false" data-tab="fonts">Fonts</button>
+<button type="button" role="tab" id="tab-graphics" aria-controls="panel-graphics" aria-selected="false" data-tab="graphics">Graphics</button>
+<button type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Text styling</button>
+<button type="button" role="tab" id="tab-motion" aria-controls="panel-motion" aria-selected="false" data-tab="motion">Motion</button>
+</div>
+<div id="panel-colour" class="studio-panel" role="tabpanel" aria-labelledby="tab-colour">
+<p><b>Choose a colour treatment</b></p>
+<button class="idea" type="button" data-style="teal" aria-pressed="true"><span class="idea-swatch" style="background:#0B4F4A;color:#fff">Aa</span><span><b>Deep teal + warm white</b><small>Professional, calm and readable for health education.</small></span></button>
+<button class="idea" type="button" data-style="forest" aria-pressed="false"><span class="idea-swatch" style="background:#173B32;color:#DDF5E8">Aa</span><span><b>Forest + mint</b><small>Premium and reassuring; reserve mint for emphasis.</small></span></button>
+<button class="idea" type="button" data-style="navy" aria-pressed="false"><span class="idea-swatch" style="background:#172B4D;color:#fff">Aa</span><span><b>Navy + ice</b><small>Structured and clinical, useful for data cards.</small></span></button>
+<div class="studio-explain" id="colour-why">Deep teal creates a stable background and warm white keeps information easy to scan. Check the contrast score before using small captions.</div>
+</div>
+<div id="panel-fonts" class="studio-panel" role="tabpanel" aria-labelledby="tab-fonts" hidden>
+<p><b>Typography recommendations</b></p>
+<button class="idea" type="button" data-font="system" aria-pressed="true"><span class="idea-swatch" style="font-family:Arial">Ag</span><span><b>Modern sans-serif</b><small>Arial, Inter or a similar clean sans-serif. Strong all-round choice.</small></span></button>
+<button class="idea" type="button" data-font="editorial" aria-pressed="false"><span class="idea-swatch" style="font-family:Georgia">Ag</span><span><b>Editorial heading + sans-serif body</b><small>Use serif for short headings; keep captions sans-serif.</small></span></button>
+<div class="studio-explain">A clear type hierarchy separates the doctor's key point from supporting details. Keep to two font families and avoid thin weights for captions.</div>
+</div>
+<div id="panel-graphics" class="studio-panel" role="tabpanel" aria-labelledby="tab-graphics" hidden>
+<p><b>Graphic layout options</b></p>
+<button class="idea" type="button" data-graphic="lower" aria-pressed="true"><span class="idea-swatch" style="background:#0B4F4A;color:white">ID</span><span><b>Doctor lower-third</b><small>Name and credential in a compact block, away from the face.</small></span></button>
+<button class="idea" type="button" data-graphic="stat" aria-pressed="false"><span class="idea-swatch" style="background:#173B32;color:#DDF5E8">1/3</span><span><b>Statistic card</b><small>One large number, short explanation and visible source.</small></span></button>
+<button class="idea" type="button" data-graphic="caption" aria-pressed="false"><span class="idea-swatch" style="background:#F4F1E8;color:#173B32">TXT</span><span><b>Caption emphasis</b><small>Highlight one important phrase without covering the speaker.</small></span></button>
+<div class="studio-explain">One clear graphic at a time reduces clutter. Preview text is sample content; replace it with creator-verified facts and sources.</div>
+</div>
+<div id="panel-text" class="studio-panel" role="tabpanel" aria-labelledby="tab-text" hidden>
+<p><b>Text treatments</b></p>
+<button class="idea" type="button" data-text="clean" aria-pressed="true"><span class="idea-swatch" style="background:#0B4F4A;color:#fff">Aa</span><span><b>Clean solid label</b><small>High contrast, compact padding and strong weight.</small></span></button>
+<button class="idea" type="button" data-text="soft" aria-pressed="false"><span class="idea-swatch" style="background:#DDF5E8;color:#173B32">Aa</span><span><b>Soft mint highlight</b><small>Use for one keyword or short phrase.</small></span></button>
+<div class="studio-explain">Selective emphasis creates a reading path without making every word compete for attention.</div>
+</div>
+<div id="panel-motion" class="studio-panel" role="tabpanel" aria-labelledby="tab-motion" hidden>
+<p><b>Motion preview</b></p>
+<button class="idea" type="button" data-motion="rise" aria-pressed="true"><span class="idea-swatch" style="background:#0B4F4A;color:white">↑</span><span><b>Rise + soft blur</b><small>Subtle entrance for a title or lower-third.</small></span></button>
+<button class="idea" type="button" data-motion="fade" aria-pressed="false"><span class="idea-swatch" style="background:#173B32;color:#DDF5E8">◌</span><span><b>Fade in</b><small>Quiet entrance for supporting labels and sources.</small></span></button>
+<button class="idea" type="button" data-motion="none" aria-pressed="false"><span class="idea-swatch" style="background:#E8E4D9;color:#173B32">—</span><span><b>No animation</b><small>Keep the frame still for dense information.</small></span></button>
+<div class="studio-explain">Restrained motion attracts attention briefly without distracting from the explanation. The preview loops only while selected.</div>
+</div>
+<p class="studio-stage-label" id="studio-status" aria-live="polite">Preview: deep teal + warm white.</p>
+</section>
+
 <section id="s-pair" aria-labelledby="h3a">
 <h2 id="h3a">3. Your colour pair</h2>
 <p>Pick any two colours, or tap a pair below. The preview changes at once.</p>
@@ -188,6 +252,46 @@ footer{max-width:720px;margin:0 auto;padding:0 16px 32px}
 <footer><p>Made for Shiva CutLab. All work happens in your browser.</p></footer>
 <div class="toast" id="toast" role="status" hidden></div>
 <script>
+
+/* Smart Design Studio controls */
+(function(){
+const root=document.getElementById('smart-studio');if(!root)return;
+const stage=document.getElementById('stage');
+const tabs=[...root.querySelectorAll('[data-tab]')];
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(t=>{const on=t===b;t.setAttribute('aria-selected',String(on));document.getElementById('panel-'+t.dataset.tab).hidden=!on;});}));
+function choose(group,btn){root.querySelectorAll('[data-'+group+']').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));}
+function status(s){document.getElementById('studio-status').textContent='Preview: '+s;}
+root.querySelectorAll('[data-style]').forEach(b=>b.addEventListener('click',()=>{
+choose('style',b);const v=b.dataset.style;
+const p={teal:['#FFFFFF','#0B4F4A'],forest:['#DDF5E8','#173B32'],navy:['#FFFFFF','#172B4D']}[v];
+stage.style.setProperty('--t',p[0]);stage.style.setProperty('--b',p[1]);
+document.getElementById('colour-why').textContent=({teal:'Deep teal creates a stable background and warm white keeps information easy to scan.',forest:'Forest green feels calm and premium; reserve mint for short emphasis.',navy:'Navy gives a clinical, structured feel; ice-white text keeps the card clear.'})[v]+' Check the contrast score in the Colour Pair section.';
+status(b.querySelector('b').textContent.toLowerCase());
+}));
+root.querySelectorAll('[data-font]').forEach(b=>b.addEventListener('click',()=>{
+choose('font',b);const v=b.dataset.font;
+['lt','st','cap'].forEach(id=>document.getElementById(id).style.fontFamily=v==='editorial'?'Georgia,serif':'system-ui,-apple-system,Segoe UI,sans-serif');
+status(v==='editorial'?'editorial heading preview':'modern sans-serif preview');
+}));
+root.querySelectorAll('[data-graphic]').forEach(b=>b.addEventListener('click',()=>{
+choose('graphic',b);const v=b.dataset.graphic;
+['lt','st','cap'].forEach(id=>document.getElementById(id).hidden=true);
+const id={lower:'lt',stat:'st',caption:'cap'}[v];document.getElementById(id).hidden=false;
+['tg-lt','tg-st','tg-cap'].forEach(x=>document.getElementById(x).checked=x===({lower:'tg-lt',stat:'tg-st',caption:'tg-cap'}[v]));
+status(({lower:'doctor lower-third',stat:'statistic card',caption:'caption emphasis'})[v]);
+}));
+root.querySelectorAll('[data-text]').forEach(b=>b.addEventListener('click',()=>{
+choose('text',b);const soft=b.dataset.text==='soft';
+stage.style.setProperty('--b',soft?'#DDF5E8':'#0B4F4A');stage.style.setProperty('--t',soft?'#173B32':'#FFFFFF');
+status(soft?'soft mint text highlight':'clean solid text label');
+}));
+root.querySelectorAll('[data-motion]').forEach(b=>b.addEventListener('click',()=>{
+choose('motion',b);const v=b.dataset.motion;
+['lt','st','cap'].forEach(id=>{const el=document.getElementById(id);el.style.animation=v==='rise'?'cutlab-rise 1.5s ease-in-out infinite alternate':v==='fade'?'cutlab-fade 1.5s ease-in-out infinite alternate':'none';});
+status(({rise:'rise and soft blur animation',fade:'fade animation',none:'static, no animation'})[v]);
+}));
+})();
+
 /*MATH_START*/
 const NEUT=['#14201F','#FAF7F0','#FFFFFF','#0B4F4A'];
 function hexToRgb(h){h=String(h).trim().replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');if(!/^[0-9a-f]{6}$/i.test(h))return null;return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));}
