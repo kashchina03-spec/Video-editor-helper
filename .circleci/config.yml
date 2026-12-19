@@ -21,10 +21,45 @@ jobs:
           name: 4. Contrast maths tests
           command: node test/contrast.test.js
 
+  build-apk:
+    docker:
+      - image: cimg/android:2026.03.1-node
+    environment:
+      GRADLE_OPTS: "-Xmx2g -Dorg.gradle.daemon=false"
+    steps:
+      - checkout
+      - run:
+          name: 1. Copy the web app into www
+          command: mkdir -p www && cp index.html www/
+      - run:
+          name: 2. Install Capacitor
+          command: npm install
+      - run:
+          name: 3. Create the Android project
+          command: npx cap add android && npx cap sync android
+      - run:
+          name: 4. Accept Android licences
+          command: yes | sdkmanager --licenses > /dev/null || true
+      - run:
+          name: 5. Build the APK
+          command: cd android && ./gradlew assembleDebug --no-daemon
+      - run:
+          name: 6. Collect the APK
+          command: mkdir -p apk && cp android/app/build/outputs/apk/debug/app-debug.apk apk/ShivaCutLab-debug.apk
+      - store_artifacts:
+          path: apk
+          destination: apk
+
 workflows:
   main:
     jobs:
       - check:
+          filters:
+            branches:
+              only: main
+      - build-apk:
+          requires:
+            - check
           filters:
             branches:
               only: main

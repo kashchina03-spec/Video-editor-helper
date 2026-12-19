@@ -14,6 +14,18 @@ A small web app for video editors. Upload a screenshot from a doctor's video. Th
 4. Change the colours by hand if you want. The ratio and verdict update at once.
 5. Tap **Copy full palette** and paste the hex codes into Premiere Pro, CapCut, DaVinci Resolve, Alight Motion or Nova.
 
+## Get the Android APK
+
+CircleCI builds the APK for you on every push to `main`.
+
+1. Open CircleCI and go to Projects, then Video-editor-helper.
+2. Open the newest run on `main`. Wait until the `build-apk` job is green. The first build can take 5 to 10 minutes.
+3. Open the `build-apk` job and tap the **Artifacts** tab.
+4. Download `apk/ShivaCutLab-debug.apk`.
+5. Open the file on your phone. Android will ask you to allow "install unknown apps". Allow it for your browser or file manager, then tap Install.
+
+This is a debug APK. It is fine for your own phone. It is not for the Play Store.
+
 ## Run it on your computer
 
 1. Download or clone this repo.
@@ -25,13 +37,14 @@ A small web app for video editors. Upload a screenshot from a doctor's video. Th
 
 ## CircleCI: how to read the result
 
-The pipeline runs on every push to `main`. It has 4 steps.
+The pipeline runs on every push to `main`. The `check` job has 4 steps. The `build-apk` job starts only if `check` is green.
 
-- **Green (Success):** all 4 steps passed.
+- **Green (Success):** everything passed.
 - **Red (Failed):** open the job and find the first red step. Read the lines under it.
   - Step 1 failed: `index.html` is missing or empty.
   - Step 2 failed: the HTML has an error. The message gives the line number.
   - Step 3 failed: the JavaScript has a typo. The message tells you what.
   - Step 4 failed: a contrast test failed. The line that says `FAIL` shows which one.
+  - `build-apk` failed: open the red step and send the last lines to your developer.
 
 No passwords or tokens are stored in this repo.
